@@ -2,7 +2,7 @@
   "schema_version": 1,
   "artifact": "mlx-porting-skill",
   "version": "0.7.0",
-  "generated_at": "2026-11-26T02:51:14+00:00",
+  "generated_at": "2026-12-03T02:58:00+00:00",
   "file_count": 642,
   "files": [
     {
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "mlx-model-porting/references/decoding-and-serving.md",
-      "size_bytes": 12037,
-      "sha256": "4be6934122865bc388d859e4cc47e39b1faca745c2069c4b9d74addbdf238ef4",
+      "size_bytes": 12430,
+      "sha256": "aa769c91ce0c4db5fd225db5db8dad7e5d1d0ff91ecd0514064115416d60e0e7",
       "executable": false
     },
     {
@@ -1653,8 +1653,8 @@
     },
     {
       "path": "mlx-model-porting/references/research-updates-2026-11.md",
-      "size_bytes": 23723,
-      "sha256": "5f8317754349c2f8ae6cc8f69e8e3bb36ad943bcb0822360db7be125c705c620",
+      "size_bytes": 28833,
+      "sha256": "6bd1708eb204807e5b5488a2160ac0c6ab3c918881293d5549936b93782d30de",
       "executable": false
     },
     {

@@ -153,6 +153,12 @@ A correct scheduler must handle:
 - fairness and tail latency;
 - multimodal preprocessing dependencies.
 
+Before enabling cache compaction or cancellation of unprefilled requests,
+apply the [December 3 state lifecycle gates](research-updates-2026-11.md#december-3-state-and-conversion-follow-up).
+Check empty/partial slots, padding compaction, absolute positions and
+continuation parity after repeated admission and eviction; retain the
+previous scheduler or replay the verified prefix on failure.
+
 ## Prefix caching
 
 Key the cache by model revision, adapter, quantization, tokenizer/template, exact token prefix, relevant processor state, and cache format version. Track warm-memory and persistent tiers separately.

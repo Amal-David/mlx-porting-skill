@@ -18,8 +18,10 @@ Keep experimental candidates opt-in and preserve the existing exact fallback.
 - [9. Use native runtimes as controlled external baselines](#9-use-native-runtimes-as-controlled-external-baselines)
 - [10. Keep diffusion and audio approximations task-specific](#10-keep-diffusion-and-audio-approximations-task-specific)
 - [11. Identify what a distributed system actually distributes](#11-identify-what-a-distributed-system-actually-distributes)
-- [November 12 upstream watchlist (unmerged)](#november-12-upstream-watchlist-unmerged)
+- [November 12 upstream watchlist (unmerged at review)](#november-12-upstream-watchlist-unmerged-at-review)
 - [November 19 upstream follow-up (release-aware)](#november-19-upstream-follow-up-release-aware)
+- [November 26 release and architecture follow-up](#november-26-release-and-architecture-follow-up)
+- [December 3 state and conversion follow-up](#december-3-state-and-conversion-follow-up)
 
 ## 1. Match the workload before transferring a kernel
 
@@ -316,7 +318,7 @@ gates pass. No numeric result or runtime capability is promoted here.
 Source review on November 26, 2026; no collector run, new device execution or
 promoted numeric claims. MLX [0.32.5](https://github.com/ml-explore/mlx/releases/tag/v0.32.5)
 was published November 25 at [cfc675e](https://github.com/ml-explore/mlx/tree/cfc675e9e59cb6ee29a647cf8fe87ef844eff879).
-MLX-LM [0.32.2](https://github.com/ml-explore/mlx/releases/tag/v0.32.2)
+MLX-LM [0.32.2](https://github.com/ml-explore/mlx-lm/releases/tag/v0.32.2)
 (October 16) remains the latest tagged MLX-LM release reviewed. Main-branch
 merges below do not imply inclusion in that release.
 
@@ -358,3 +360,70 @@ These notes leave the existing executable recommendation and numeric-claim
 registries unchanged. Recheck the exact installed package and the cited
 revision before adopting a path; retain the previous implementation when
 correctness, memory or workload-specific performance gates fail.
+
+## December 3 state and conversion follow-up
+
+As of December 3, 2026 the latest tagged releases checked through the official
+release endpoints remain [MLX 0.32.5](https://github.com/ml-explore/mlx/releases/tag/v0.32.5)
+(November 25) and [MLX-LM 0.32.2](https://github.com/ml-explore/mlx-lm/releases/tag/v0.32.2)
+(October 16). The following are **open upstream proposals**, reviewed at the
+pinned commits below, not released features or locally reproduced results.
+
+- **Native window dispatch:** [MLX-LM #2131](https://github.com/ml-explore/mlx-lm/pull/2131)
+  (December 1; [snapshot](https://github.com/ml-explore/mlx-lm/commit/78371ba308a51230fb0155739bce79ddec817a8c))
+  wires MLX 0.32.5 window_size into Gemma 3/4 text and GPT-OSS. The
+  helper selects native windows for the Metal GPU and recognized cache types;
+  batch caches still supply their padding mask. Explicit-array requests,
+  single-token decode, retained sinks, custom or quantized caches and
+  non-Metal execution retain the explicit-mask path. The attention wrapper
+  disables the native window when keys already fit. Before adoption, compare
+  native and explicit masks around the window boundary, cached unequal chunks,
+  mixed-length batches, sink retention, shared KV and gradient parity.
+  Benchmark chunked prefill separately from unchunked forward and decode;
+  roll back to the explicit mask on any semantic or workload regression.
+- **Recurrent padding:** [#2132](https://github.com/ml-explore/mlx-lm/pull/2132)
+  (December 1; [snapshot](https://github.com/ml-explore/mlx-lm/commit/17aae3e3a41f7b9ffc5f8c51f8f81543816346bf))
+  proposes a Mamba/Falcon-Mamba fix for padding affecting recurrent and
+  convolution state. Require independent unpadded versus padded continuation,
+  unequal chunks, first-step empty state and nonzero initial state, both
+  convolution history and terminal recurrence, and cache advancement.
+  Disable mixed-length batching until all gates pass. This is distinct from
+  the earlier Nemotron-H padding proposal.
+- **Cache lifecycle:** [#2110](https://github.com/ml-explore/mlx-lm/pull/2110)
+  (November 26; [snapshot](https://github.com/ml-explore/mlx-lm/commit/7811e33aeef6240ae7c477ab6c1f7b5c4e98d760))
+  guards empty KV extraction and partial ArraysCache slots. Test cancellation
+  before first prefill, populated later slots with an empty first slot, merge
+  and extract round trips, and resumed logits against independent requests.
+  [#2129](https://github.com/ml-explore/mlx-lm/pull/2129) (November 30;
+  [snapshot](https://github.com/ml-explore/mlx-lm/commit/a20deafc7254b5517ed757daf7c75a0756610e33))
+  proposes compacting common left padding after finished rows are filtered
+  from a rotating cache. Test repeated admission/eviction across wraparound
+  with distinct K/V values, absolute positions, masks, zero/empty batches and
+  continuation parity. Measure live cache bytes and peak allocation over
+  sustained churn as well as throughput and tail latency; discard a corrupt
+  cache and replay the verified prefix, or disable the candidate.
+- **Serialized architecture aliases:** [#2128](https://github.com/ml-explore/mlx-lm/pull/2128)
+  (November 30; [snapshot](https://github.com/ml-explore/mlx-lm/commit/12b1250da59bdd9c915b3a4b6973fc868f6d58cb))
+  proposes mapping Qwen QSA's Transformers-serialized indexed_attention to
+  the existing qwen4_exp full_attention route. Do not generalize this alias to
+  other architectures. Test original and reserialized configs, identical
+  state layout, active sparse selection, weight coverage and continuation
+  logits; reject unknown layer types rather than silently choosing a route.
+- **Config-driven rotated quantization:** [#2127](https://github.com/ml-explore/mlx-lm/pull/2127)
+  (November 30; [snapshot](https://github.com/ml-explore/mlx-lm/commit/a6c6c7089aaf3105105424ff35bb41c0485025cf))
+  proposes a native HadamardLinear for recognized MACaQ metadata. The reviewed
+  implementation limits substitution to declared bias-free linear modules
+  and applies input scaling and block rotation before quantized matmul.
+  Treat packing, format version, scale convention, module paths, block/group
+  divisibility and rotation as part of the conversion ABI. Validate known
+  packed weights against an independent trusted reference, malformed
+  metadata, unknown formats, strict tensor coverage and held-out task
+  quality. Never enable remote checkpoint code to bypass missing support;
+  keep the existing trusted conversion or stop. Measure complete layer and
+  model latency including the input transform, and roll back on regression.
+
+The code and selected test diffs above were inspected; upstream test and
+benchmark reports remain author-reported. These are runbook experiment
+gates, not new executable registry entries, a new collector receipt, new
+scaffold coverage or numeric claims. Keep prior evidence and claim gates
+unchanged.
