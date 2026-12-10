@@ -22,6 +22,7 @@ Keep experimental candidates opt-in and preserve the existing exact fallback.
 - [November 19 upstream follow-up (release-aware)](#november-19-upstream-follow-up-release-aware)
 - [November 26 release and architecture follow-up](#november-26-release-and-architecture-follow-up)
 - [December 3 state and conversion follow-up](#december-3-state-and-conversion-follow-up)
+- [December 10 source follow-up](#december-10-source-follow-up)
 
 ## 1. Match the workload before transferring a kernel
 
@@ -427,3 +428,75 @@ benchmark reports remain author-reported. These are runbook experiment
 gates, not new executable registry entries, a new collector receipt, new
 scaffold coverage or numeric claims. Keep prior evidence and claim gates
 unchanged.
+
+## December 10 source follow-up
+
+Source review on December 10, 2026. The official release endpoints still list
+[MLX 0.32.5](https://github.com/ml-explore/mlx/releases/tag/v0.32.5) (November
+25) and [MLX-LM 0.32.2](https://github.com/ml-explore/mlx-lm/releases/tag/v0.32.2)
+(October 16) as the latest tagged releases. The changes below are merged
+source snapshots, not evidence that an installed stable package contains them.
+The vLLM Metal December 9
+[development release](https://github.com/vllm-project/vllm-metal/releases/tag/v0.35.0.dev20261209092934)
+is not its November 25 stable v0.34.0 release.
+
+- **NVFP4 tensor scale (December 9):** [MLX #5066, merged source](https://github.com/ml-explore/mlx/commit/2e16d349189b335e3934f7d36db54229a093940f)
+  adds optional `global_scale` to the Python `mx.quantized_matmul` binding
+  for NVFP4 weights. The scale is float32 and belongs to the weight
+  quantization contract; do not reinterpret it as an affine bias or pass
+  it to an older binding. The selected source tests sweep transposed and
+  non-transposed, vector/matrix, partial-tile and batched dispatch with
+  FP32/FP16/BF16. Check against independently decoded weights, include
+  small/non-unit scales and invalid metadata, and measure the complete
+  layer before selecting it. See [the quantization gate](quantization.md#nvfp4-tensor-scale-gate).
+- **Expert/batch strides (December 9):** [MLX #5060](https://github.com/ml-explore/mlx/commit/4e0437464040a0ae12e57edf694bcfaedca75921)
+  corrects batch-stride handling in GEMM and indexed gathers. The upstream
+  tests split fused expert weights, transpose or reverse batch views, and
+  exercise sorted/unsorted indices. A contiguous matrix within each expert
+  does not establish that the entire batch is packed. Compare explicit
+  gathers against the optimized path, including quantized strided input;
+  see [MoE dispatch](runbook-moe-transformer.md#workload-shaped-dispatch-gate).
+- **Convolution boundaries (December 8):** [MLX #5079](https://github.com/ml-explore/mlx/commit/06c31423f0de75ab53e24d142d431cecea1ea1f0)
+  corrects asymmetric padding in Metal Winograd and small-depth-kernel
+  convolutions. The selected tests use `mx.conv_general(..., padding=(lo, hi))`
+  with different low/high padding and an input view backed by NaN sentinel
+  storage. Include asymmetric padding, partial output tiles and short depth
+  boundaries in vision/audio/diffusion ports; check shape and values against
+  the independent source or CPU reference. On older runtimes, explicit
+  zero-padding plus a verified zero-padding convolution is a candidate
+  fallback, not a guaranteed equivalent for every dilation/stride.
+- **Imported functions across threads (December 9):**
+  [MLX #5094](https://github.com/ml-explore/mlx/commit/d50428e497a7e8ff16ea850cf23043826930f726)
+  binds imported functions to the executing thread's stream. Its C++
+  regression exports on one thread, imports/evaluates on another, then
+  clears that thread's streams. If using serialized function graphs in a
+  worker pool, exercise export/reload, fresh and reused workers, explicit
+  device placement, synchronization, error handling and teardown. Measure
+  compilation/load separately from warm execution; fall back to a verified
+  in-thread or eager path on failure.
+- **Looped serving (December 7):** vLLM Metal
+  [#1495](https://github.com/vllm-project/vllm-metal/commit/6244dad49dc86c256c257d9a1eb9e3a71d2df845)
+  and [#1497](https://github.com/vllm-project/vllm-metal/commit/e4d1d070797fa8b00f7e20df2e65ba3e0805c1c7)
+  add Inkling 2 Mini text serving and batch the short-convolution streams and
+  MoE tokens in MLX-VLM's layout. The inspected recipe specifies Apple
+  Silicon, macOS 15 or later and a verified 64 GB machine; its approximate
+  checkpoint headroom is not a concurrency or context-length memory budget.
+  The inspected implementation requires FP16/BF16 KV, legal GQA head/block
+  combinations, and the GQA decode path. The recipe explicitly excludes
+  image input and DSpark speculative decoding. The separate MLX-LM
+  [proposal #2086](https://github.com/ml-explore/mlx-lm/pull/2086) remained
+  open at review and its December 8 head changed to
+  [de9a97b](https://github.com/ml-explore/mlx-lm/commit/de9a97b3080b56a8f8de5846c0562c7a84ffba85);
+  that new head is not independently source-reviewed here. Do not infer
+  feature equivalence or availability from another engine. Follow the
+  [per-visit state gate](decoding-and-serving.md#speculative-cache-publication-and-looped-layer-state).
+
+These additions are a dated manual source review, not a fresh automated
+collector receipt. Selected upstream source/test diffs were inspected, not
+executed. No hardware-specific speedup, new registry capability, supported
+scaffold or measured benchmark is promoted. Record the installed versions,
+exact immutable model/runtime revisions, chip, OS, dtype, shapes and workload;
+run parity and task quality first, then matched end-to-end timing and peak
+memory. Roll back to the verified baseline on any correctness, quality or
+objective regression. The other December 3 MLX-LM proposals remain open as
+of this review; no change to their recommendation eligibility is justified.

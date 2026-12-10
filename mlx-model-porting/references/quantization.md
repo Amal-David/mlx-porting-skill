@@ -109,6 +109,24 @@ Treat adaptive bit allocation, RoPE-aware key allocation, hardware-aware groupin
 
 For MoE, quantize experts separately from routers, shared expert gates, norms, and small projections. `gather_qmm` is the native indexed quantized path to investigate after loop parity, but small routed groups can lose the theoretical memory-bandwidth benefit.
 
+## NVFP4 tensor scale gate
+
+The merged December 9 [MLX source](https://github.com/ml-explore/mlx/commit/2e16d349189b335e3934f7d36db54229a093940f)
+adds the optional float32 weight `global_scale` argument to
+`mx.quantized_matmul(..., mode="nvfp4", global_scale=...)`. This is not
+established by MLX 0.32.5 release metadata. Confirm the exact installed
+binding and perform a real target-device probe with known packed weights;
+do not silently drop, fold twice or cast away the scale. Keep tensor scale,
+group scale, activation scale and affine bias distinct.
+
+Check vector and matrix workloads, transposed and non-transposed weights,
+unaligned/partial tiles, broadcast batches and FP16/BF16/FP32 against
+independently decoded reference weights. Reject malformed scale shape/dtype
+or non-finite outputs rather than inferring a packing convention. Measure
+matched end-to-end quality, latency and peak memory including conversion and
+fallback costs. Retain a verified existing quantized/dequantized path when
+the binding is absent or any parity or workload gate fails.
+
 ## Quantized publication gate
 
 Publish only with the unquantized source revision, exact recipe, exclusions, converter/library version, representative quality results, benchmark metadata, and a clear statement that performance varies by Mac and workload.

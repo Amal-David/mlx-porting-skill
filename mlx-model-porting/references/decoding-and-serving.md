@@ -207,6 +207,24 @@ independently. Do not route this as a supported scaffold or infer pipeline
 compatibility from a non-looped relative. Roll back to the source oracle on
 any discrepancy.
 
+The December 7 vLLM Metal source adds scheduler-owned Inkling 2 Mini
+text state: separate paged KV and short-convolution histories for each visit
+and stream. [Pinned initial implementation](https://github.com/vllm-project/vllm-metal/commit/6244dad49dc86c256c257d9a1eb9e3a71d2df845)
+and [batched follow-up](https://github.com/vllm-project/vllm-metal/commit/e4d1d070797fa8b00f7e20df2e65ba3e0805c1c7)
+are source-reviewed, not local support. The second gathers each request's
+pre-step history before scattering current inputs through scheduler slots;
+packed MoE tokens are one-token rows, not one concatenated sequence.
+Preserve causal offsets, request isolation and short-history zero padding.
+Compare independent requests with mixed one-token decode and multi-token
+prefill, chunks shorter than the convolution tail, prefix restore, eviction
+and slot reuse; verify logits and every visit's state. The pinned recipe is
+text-only and excludes image input and DSpark; no per-token decode fallback
+is implemented when GQA decode is disabled. Reject unsupported configurations
+at load, rather than discover them after cache mutation. Record batch mix,
+context, cold/warm state, resident plus per-visit cache bytes, TTFT, tail
+latency and throughput on identical inputs; use a verified independent
+native request path if the serving candidate fails.
+
 ## Serving validation
 
 Test concurrency one and many, mixed lengths, cancellation, timeout, malformed requests, streaming disconnect, model reload, cache eviction, and repeated prefixes. Store raw load/TTFT/decode/throughput/memory distributions.

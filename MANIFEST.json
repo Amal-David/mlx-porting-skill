@@ -2,7 +2,7 @@
   "schema_version": 1,
   "artifact": "mlx-porting-skill",
   "version": "0.7.0",
-  "generated_at": "2026-12-03T02:58:00+00:00",
+  "generated_at": "2026-12-10T02:48:04+00:00",
   "file_count": 642,
   "files": [
     {
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "mlx-model-porting/references/decoding-and-serving.md",
-      "size_bytes": 12430,
-      "sha256": "aa769c91ce0c4db5fd225db5db8dad7e5d1d0ff91ecd0514064115416d60e0e7",
+      "size_bytes": 13773,
+      "sha256": "e40338c2a740292e8bc46eba942efba0d532a88a05d91c089cd08df324be0c57",
       "executable": false
     },
     {
@@ -1647,14 +1647,14 @@
     },
     {
       "path": "mlx-model-porting/references/quantization.md",
-      "size_bytes": 6891,
-      "sha256": "ef55aafd8b78f2c8ea7268883053054c1aeccb11f383fa889ab734de3ea90a33",
+      "size_bytes": 7955,
+      "sha256": "d3b968aa9bd79a6440b70df3f7620fd80d8484c562502c44cd4c82f13e7baf78",
       "executable": false
     },
     {
       "path": "mlx-model-porting/references/research-updates-2026-11.md",
-      "size_bytes": 28833,
-      "sha256": "6bd1708eb204807e5b5488a2160ac0c6ab3c918881293d5549936b93782d30de",
+      "size_bytes": 34106,
+      "sha256": "2a4f34510798be1c07aed18653e2d06b5d60ed4030b8b0676e4320859349b68a",
       "executable": false
     },
     {
@@ -1713,8 +1713,8 @@
     },
     {
       "path": "mlx-model-porting/references/runbook-moe-transformer.md",
-      "size_bytes": 7355,
-      "sha256": "4fffe8dd928df0552a4f1457d8ccdb4aee8f86481ebe45e50a239bcbea267263",
+      "size_bytes": 8192,
+      "sha256": "94ffde0ffb8cc56f25f63a277110ec764b53bf57829917cd877f2ba256887665",
       "executable": false
     },
     {

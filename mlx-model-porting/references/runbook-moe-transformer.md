@@ -123,6 +123,18 @@ Roll back when expert IDs/weights or combined outputs fail parity, or when
 the target end-to-end objective regresses beyond noise. Do not promote an
 M=1 result to prefill or multiply it by an unrelated quantization speedup.
 
+A December 9 [merged MLX fix](https://github.com/ml-explore/mlx/commit/4e0437464040a0ae12e57edf694bcfaedca75921)
+shows that each expert matrix can be packed while its batch is strided
+(e.g. one half of a fused gate/up tensor). Include sliced, transposed,
+reversed and multidimensional expert batches and negative-stride activation
+batches in parity fixtures. Compare `gather_mm` to an explicit indexed
+matmul and `gather_qmm` to an independently dequantized indexed matmul;
+test sorted and unsorted valid routes, repeated experts and small/large M.
+Check the real installed runtime before accepting a zero-copy layout;
+materializing a verified contiguous copy or using the expert loop is a
+fallback candidate. Include the materialization/dispatch cost in timing
+and peak memory. A main-branch fix is not a released compatibility floor.
+
 ## Quantization policy
 
 Experts dominate memory and are prime weight-quantization candidates. Measure per-layer/router sensitivity and rare-expert behavior. Router, shared expert gates, norms, and small projections should remain high precision initially. Quantized expert dispatch must be benchmarked because small token groups can underutilize low-bit kernels.
