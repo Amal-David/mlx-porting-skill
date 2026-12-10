@@ -19,6 +19,14 @@ Use framework/library-supported affine or floating low-bit modes first. Test at 
 
 Current MLX quantization modes include `affine`, `mxfp4`, `mxfp8`, and `nvfp4`, with mode-specific group-size, bit-width, scale, and bias behavior. For `mlx.nn.quantize`, activation/input quantization through `quantize_input=True` is limited to supported Linear-layer paths such as `nvfp4` and `mxfp8`; do not generalize it to embeddings, norms, convolutions, or arbitrary modules.
 
+Use the [versioned format table](runtime-compatibility.md#quantization-format-contract)
+to validate exact grouping, bit width, scale type and return arity. Treat
+weight-only `quantized_matmul` and input-quantizing `qqmm` as different recipes.
+Select supported modules explicitly; preserve scale metadata and round-trip
+the actual packed checkpoint. A newly supported bit width does not establish
+usable quality, a compatible external packing format, or hardware acceleration
+on every Mac. Keep a conservative higher-precision fallback.
+
 MLX-Audio documents `affine`, `mxfp4`, `mxfp8`, and `nvfp4` conversion modes plus 3/4/6/8-bit recipes. Its size-reduction guidance is source-reported and should remain tied to the documented model family and recipe. TTS needs listening and speaker/prosody checks; STT needs WER/CER and timestamp checks.
 
 For every recipe record:
@@ -100,6 +108,24 @@ Measure quality versus context/stream duration and include quantize/dequantize o
 Treat adaptive bit allocation, RoPE-aware key allocation, hardware-aware grouping, and FP4/FP8-style KV cache formats as research candidates until the target MLX runtime has compatible packing, attention, and dequantization paths. A paper result on CUDA, AMD, or another serving stack is not an MLX performance claim.
 
 For MoE, quantize experts separately from routers, shared expert gates, norms, and small projections. `gather_qmm` is the native indexed quantized path to investigate after loop parity, but small routed groups can lose the theoretical memory-bandwidth benefit.
+
+## NVFP4 tensor scale gate
+
+The merged December 9 [MLX source](https://github.com/ml-explore/mlx/commit/2e16d349189b335e3934f7d36db54229a093940f)
+adds the optional float32 weight `global_scale` argument to
+`mx.quantized_matmul(..., mode="nvfp4", global_scale=...)`. This is not
+established by MLX 0.32.5 release metadata. Confirm the exact installed
+binding and perform a real target-device probe with known packed weights;
+do not silently drop, fold twice or cast away the scale. Keep tensor scale,
+group scale, activation scale and affine bias distinct.
+
+Check vector and matrix workloads, transposed and non-transposed weights,
+unaligned/partial tiles, broadcast batches and FP16/BF16/FP32 against
+independently decoded reference weights. Reject malformed scale shape/dtype
+or non-finite outputs rather than inferring a packing convention. Measure
+matched end-to-end quality, latency and peak memory including conversion and
+fallback costs. Retain a verified existing quantized/dequantized path when
+the binding is absent or any parity or workload gate fails.
 
 ## Quantized publication gate
 
