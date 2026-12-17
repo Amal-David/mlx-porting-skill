@@ -78,7 +78,7 @@ The loop baseline is intentionally slow but provides a trustworthy oracle for op
 ## Parity traps
 
 - applying softmax before versus after top-k;
-- renormalizing top-k weights when the source does not;
+- renormalizing top-k weights when the source does not, or skipping required normalization for top-1;
 - wrong expert stacking axis;
 - duplicate-token scatter semantics;
 - router calculation in reduced precision;
@@ -86,6 +86,15 @@ The loop baseline is intentionally slow but provides a trustworthy oracle for op
 - source expert bias folded into a fused tensor;
 - token dropping/capacity behavior ignored;
 - distributed source code hiding the canonical single-device semantics.
+
+The open December 15 [MLX-LM routing proposal](https://github.com/ml-explore/mlx-lm/commit/c64645272306e269aba07e0216a8f27a65b87252)
+illustrates why top-1 routing still needs the source's normalization flag:
+the selected index can be correct while its weight is wrong. Compare indices,
+pre/post-normalization weights, routed scaling and combined outputs for top-1
+and top-k, flag on/off, and near-zero scores under the source's denominator
+policy. Preserve shared experts and source precision. Use a reference
+implementation for parity and match routing distributions in full-layer and
+model benchmarks; revert on any mismatch or regression.
 
 ## Optimization ladder
 

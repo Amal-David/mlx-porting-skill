@@ -23,6 +23,7 @@ Keep experimental candidates opt-in and preserve the existing exact fallback.
 - [November 26 release and architecture follow-up](#november-26-release-and-architecture-follow-up)
 - [December 3 state and conversion follow-up](#december-3-state-and-conversion-follow-up)
 - [December 10 source follow-up](#december-10-source-follow-up)
+- [December 17 source follow-up](#december-17-source-follow-up)
 
 ## 1. Match the workload before transferring a kernel
 
@@ -500,3 +501,77 @@ run parity and task quality first, then matched end-to-end timing and peak
 memory. Roll back to the verified baseline on any correctness, quality or
 objective regression. The other December 3 MLX-LM proposals remain open as
 of this review; no change to their recommendation eligibility is justified.
+
+## December 17 source follow-up
+
+Source review on December 17, 2026. The latest tagged releases remain
+[MLX 0.32.5](https://github.com/ml-explore/mlx/releases/tag/v0.32.5)
+(November 25) and [MLX-LM 0.32.2](https://github.com/ml-explore/mlx-lm/releases/tag/v0.32.2)
+(October 16). [vLLM Metal 0.35.0](https://github.com/vllm-project/vllm-metal/releases/tag/v0.35.0)
+was released December 12 ([tagged commit](https://github.com/vllm-project/vllm-metal/commit/9755ab9c67ac3f51f5211297396e0d5d1759af3d)).
+It requires Apple Silicon, macOS 15 or later, native arm64 Python 3.12 or
+3.13 and vLLM 0.35.0, not 0.34.0. Its native extension pins MLX 0.32.5.
+Do not transplant the plugin into an incompatible MLX or vLLM environment.
+
+- **External KV residency:** [vLLM Metal #1518](https://github.com/vllm-project/vllm-metal/commit/cf7bcdceece5086e9a51704010d726069e219853)
+  (merged December 10) adds a residency set for imported PyTorch-backed
+  KV regions, requested from first use rather than startup/wake. The
+  planner rejects a KV pool that exceeds the Metal working set alongside
+  model memory and overhead. Check shared-buffer lifetime, synchronization,
+  peer pools, sleep/wake and concurrent memory pressure, not just idle
+  latency. See [serving validation](decoding-and-serving.md#serving-validation).
+- **RoPE config propagation:** [MLX-LM #2187](https://github.com/ml-explore/mlx-lm/commit/c99e51b51c2914022b053df4c9dab71de7cfe123)
+  (merged December 14) routes Mixtral, StableLM, Phi, StarCoder2, Gemma and
+  Cohere through `initialize_rope` with scaling and maximum positions,
+  preserving the original rotary dimensions and layout flags. This is
+  merged source, not verified in the latest tagged MLX-LM release. Test
+  serialized config to actual frequency construction, scaled and unscaled
+  logits, partial dimensions and nonzero offsets; see [attention](attention-and-kv.md#native-fast-sdpa).
+- **Exact prefix hit:** [MLX-LM #2193](https://github.com/ml-explore/mlx-lm/pull/2193)
+  (opened December 15; [reviewed head](https://github.com/ml-explore/mlx-lm/commit/c159b76ab513842278bfcbad54e962ff7fccadc4))
+  is open. Its helper retains a token for first-logit computation,
+  trimming only a trimmable cache or retrieving a shorter prefix otherwise.
+  The recurrent/non-trimmable branch has mock coverage, not a demonstrated
+  real recurrent-model fix. See [prefix caching](decoding-and-serving.md#prefix-caching).
+- **SSM tail coverage:** [MLX-LM #2172](https://github.com/ml-explore/mlx-lm/pull/2172)
+  (opened December 12; [reviewed head](https://github.com/ml-explore/mlx-lm/commit/1f54ad02cc7be059a238fc8831052723428cc480))
+  is open. It replaces integer division of state entries among 32 lanes
+  with a strided iteration; proposed tests compare output and terminal
+  state for dimensions 16 and 48. See [hybrid state](runbook-ssm-hybrid.md#modern-hybrid-state-gate).
+- **MoE top-1 normalization:** [MLX-LM #2192](https://github.com/ml-explore/mlx-lm/pull/2192)
+  (opened December 15; [reviewed head](https://github.com/ml-explore/mlx-lm/commit/c64645272306e269aba07e0216a8f27a65b87252))
+  is open. It removes the top-k-greater-than-one guard for normalization
+  where the model config requests it. The selected expert and its scalar
+  weight are separate correctness obligations; do not generalize this
+  normalization to models whose source does not request it. See
+  [MoE parity](runbook-moe-transformer.md#parity-traps).
+- **Packed ternary kernels:** [MLX-LM #2169](https://github.com/ml-explore/mlx-lm/pull/2169)
+  (opened December 11; [reviewed head](https://github.com/ml-explore/mlx-lm/commit/efd0f44645031d71035f50434039e26e31f8880d))
+  is open. The inspected BitLinear candidate uses the existing uint8
+  packing, retains single-row dispatch, and gates new FP16/BF16 paths on
+  feature divisibility by four; its SIMD-matrix path additionally requires
+  at least seven rows and input features divisible by sixteen. These are
+  proposal-specific conditions, not generic Metal limits. Independently
+  decode ternary weights and both scale conventions; test strided input,
+  extreme BF16 magnitudes, partial tiles and rows on either side of dispatch
+  boundaries. Match checkpoint, quality, chip, dtype and workload; compare
+  full prefill/verification/decode and peak memory with the stock kernel.
+  Keep stock dispatch if a condition, parity or objective fails.
+- **Distributed prefill:** [MLX-LM #2189](https://github.com/ml-explore/mlx-lm/pull/2189)
+  (opened December 14; [reviewed head](https://github.com/ml-explore/mlx-lm/commit/79e2bb2726530479d26508d57ad27c1a8dcb6773))
+  is open. Muse Spark splits token rows across tensor-parallel ranks using
+  sum-scatter/all-gather and retains a replicated tail. It also proposes
+  blocked sliding-window SDPA with separate geometry gates. It is not
+  generic tensor-parallel or quantized-cache support. See
+  [distributed execution](runtime-compatibility.md#distributed-execution).
+
+The stable release also reports GDN-only hybrid KV offload and opt-in
+Whisper FP16/BF16 serving via PyTorch MPS with explicit language; neither
+establishes general recurrent offload, automatic language detection, or
+native MLX audio acceleration. Keep those backend and state contracts
+separate. No local measurements, support declarations or benchmark claims
+are added by this manual source review. Record immutable runtime/model
+revisions, hardware, software, shape, precision and workload; apply parity,
+task quality, paired timing and peak-memory gates before choosing a candidate.
+Roll back on any failure. Historical collector and benchmark receipts are
+unchanged.

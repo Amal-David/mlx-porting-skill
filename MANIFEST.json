@@ -2,7 +2,7 @@
   "schema_version": 1,
   "artifact": "mlx-porting-skill",
   "version": "0.7.0",
-  "generated_at": "2026-12-10T02:48:04+00:00",
+  "generated_at": "2026-12-17T03:00:00+00:00",
   "file_count": 642,
   "files": [
     {
@@ -1533,8 +1533,8 @@
     },
     {
       "path": "mlx-model-porting/references/attention-and-kv.md",
-      "size_bytes": 11457,
-      "sha256": "6e8c12d2c3f72b003796ae9935c60630c332341ea900c67d66d92d7bb9d03d06",
+      "size_bytes": 12229,
+      "sha256": "f222256da09f9aef8188aa4561a660650efb1d2ee5befec8995bace9626c6083",
       "executable": false
     },
     {
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "mlx-model-porting/references/decoding-and-serving.md",
-      "size_bytes": 13773,
-      "sha256": "e40338c2a740292e8bc46eba942efba0d532a88a05d91c089cd08df324be0c57",
+      "size_bytes": 15417,
+      "sha256": "3102391c4f08a97796ce80998fcc9a56029c1c48db47b1e31c7aa7d0ccfeaf10",
       "executable": false
     },
     {
@@ -1653,8 +1653,8 @@
     },
     {
       "path": "mlx-model-porting/references/research-updates-2026-11.md",
-      "size_bytes": 34106,
-      "sha256": "2a4f34510798be1c07aed18653e2d06b5d60ed4030b8b0676e4320859349b68a",
+      "size_bytes": 39796,
+      "sha256": "162f559bf6a3720ee6a4729d53273a4258bdab54b0e06b63c246845992201175",
       "executable": false
     },
     {
@@ -1713,8 +1713,8 @@
     },
     {
       "path": "mlx-model-porting/references/runbook-moe-transformer.md",
-      "size_bytes": 8192,
-      "sha256": "94ffde0ffb8cc56f25f63a277110ec764b53bf57829917cd877f2ba256887665",
+      "size_bytes": 8881,
+      "sha256": "013ab049b33a1eb668f22b6971447cd4c76178f60f35baefb776f934439513be",
       "executable": false
     },
     {
@@ -1737,8 +1737,8 @@
     },
     {
       "path": "mlx-model-porting/references/runbook-ssm-hybrid.md",
-      "size_bytes": 8465,
-      "sha256": "0c90daca6e0fe1cd8710792ea5b630b5e2ccccf847dfb1fe68859e37264dab9f",
+      "size_bytes": 9211,
+      "sha256": "f0ce784c16411a7e5c60aafd12127a43391891cb145c158bf8743d399c296d4f",
       "executable": false
     },
     {
@@ -1761,8 +1761,8 @@
     },
     {
       "path": "mlx-model-porting/references/runtime-compatibility.md",
-      "size_bytes": 15025,
-      "sha256": "a5d51723fc298bc62a64dba7723226435c7b127851489402a2e004ce4ed68bee",
+      "size_bytes": 16167,
+      "sha256": "b30c51d78c3c470993f765d4056c753cd6fb9e10a35974ec24749a5a316e99c7",
       "executable": false
     },
     {

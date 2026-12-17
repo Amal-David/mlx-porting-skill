@@ -190,6 +190,23 @@ leaving it off. A blog invocation does not override the runtime warning.
 Roll back on parity failure, unexpected singleton execution, hangs, or a gain
 erased by communication. Never infer speedup from fitting more parameters.
 
+**Token-row splitting experiment (December 17, 2026):** the open
+[Muse Spark proposal](https://github.com/ml-explore/mlx-lm/commit/79e2bb2726530479d26508d57ad27c1a8dcb6773)
+uses sum-scatter and all-gather to avoid replicated per-token computation
+during tensor-parallel prefill. Its source probes collective support on
+every rank at the same point; it keeps the remainder rows replicated and
+does not enable token splitting for pipeline parallelism, training or
+small decode workloads. Do not copy its row/head thresholds as general
+hardware limits. Check rank agreement, non-divisible row counts, exact
+shard ownership, per-expert normalization before combine, changed
+floating-point reduction order and cached continuation. Its separate
+blocked-window path excludes quantized and left-padded caches; test mask
+and absolute positions at chunk/window boundaries. Compare single-node
+and existing collective paths with matched hardware, rank count, transport,
+tokens, weights and quality, counting all collective time and peak memory.
+Disable the candidate on unsupported collectives, mismatch, hang or a
+regression in the complete workload.
+
 ## Sources and review scope
 
 All MLX links below pin the same 0.32.4 commit; registry records beginning

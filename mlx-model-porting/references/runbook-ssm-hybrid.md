@@ -123,6 +123,17 @@ source's required precision while testing lower-precision projections. If an
 optimization changes update order, use predeclared tolerances and long-context
 task checks; do not loosen tolerances after seeing the candidate's error.
 
+State width is independent of SIMD width. The open December 12
+[MLX-LM SSM proposal](https://github.com/ml-explore/mlx-lm/commit/1f54ad02cc7be059a238fc8831052723428cc480)
+illustrates a fixed 32-lane loop dropping remainder entries (or every entry
+for widths below 32). Compare the single-step kernel and sequential/scan
+oracle with nonzero state for widths 16, 31, 32, 33, 48, 64 and irregular
+supported widths. Check every terminal-state entry and repeat for determinism,
+then test multi-step continuation and masked batches. Benchmark aligned and
+unaligned widths separately on the same device/runtime, including dispatch
+and state traffic. Keep the verified reference path for unsupported widths
+or any correctness/quality/objective failure.
+
 ## Optimization ladder
 
 1. Keep recurrent state in MLX arrays and avoid host extraction.

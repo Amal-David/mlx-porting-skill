@@ -31,6 +31,17 @@ For GQA/MQA, do not pre-tile K/V to the query-head count unless the source seman
 
 Keep sparse/window/global-token patterns separate from native fast SDPA. Sliding-window or rotating caches are supported only when the architecture semantics match; Longformer/BigBird-style global token rules, MInference/Quest/NSA-style sparse prefill, and custom FlashAttention variants are research or third-party paths until an MLX implementation and local validation gate exist.
 
+**RoPE config propagation (December 14, 2026):** the
+[merged MLX-LM change](https://github.com/ml-explore/mlx-lm/commit/c99e51b51c2914022b053df4c9dab71de7cfe123)
+fixes ignored `rope_scaling` for six model families. Inspect the instantiated
+rotary layer as well as the parsed config: scaling type/parameters, maximum
+positions, rotary fraction and traditional/interleaved layout must reach
+frequency construction. Compare against the source with scaling enabled and
+disabled, including nonzero offsets, chunked prefill and boundary positions.
+Preserve the unrotated dimensions. Do not silently drop an unknown scaling
+type or infer support from a successful model load; stop or use the verified
+reference implementation. This merged source is not a tagged release result.
+
 ## Compressed-attention state contract
 
 Inspect the actual per-layer schedule before selecting a cache. For example,

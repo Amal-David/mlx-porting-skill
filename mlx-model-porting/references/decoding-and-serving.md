@@ -179,6 +179,17 @@ same text with changed media. Treat a cold/warm mismatch as a cache miss and
 fall back to recomputation. Keep cold, encoder-hit, prefix-hit, and mixed-hit
 benchmarks distinct.
 
+An exact prompt-cache hit can leave no uncached token to compute first logits.
+[MLX-LM #2193](https://github.com/ml-explore/mlx-lm/commit/c159b76ab513842278bfcbad54e962ff7fccadc4)
+(open proposal, December 15, 2026) retains the last token by trimming only
+if the entire cache is trimmable, otherwise retrieves a shorter prefix.
+Test exact hits, one-token prompts, misses and partial hits in both batched
+and independent requests; compare first logits, offsets and full continuation
+against cold execution. For recurrent/rotating or media-dependent caches,
+use a source-valid checkpoint or replay the complete prefix rather than
+assuming a physical slice restores prior state. Test a real recurrent model,
+not only a mock. Treat any mismatch as a miss and time replay as part of TTFT.
+
 ### Speculative cache publication and looped-layer state
 
 An emitted token need not yet have been consumed by the target forward pass.
@@ -226,5 +237,18 @@ latency and throughput on identical inputs; use a verified independent
 native request path if the serving candidate fails.
 
 ## Serving validation
+
+**Imported-buffer residency gate (December 17, 2026):**
+[vLLM Metal #1518](https://github.com/vllm-project/vllm-metal/commit/cf7bcdceece5086e9a51704010d726069e219853)
+is included in v0.35.0. Shared PyTorch-backed KV views and Metal residency
+are different contracts. Validate ownership, first-use binding, synchronization,
+release/reallocation and independent peer pools; include actual Metal working
+set, model bytes, KV pool and activation/overhead budget. Do not globally wire
+all memory to mask a paging regression. Measure TTFT, decode rate, tail latency,
+swap/pressure and memory both alone and with controlled competing allocations
+within a safe budget, including sleep/wake. Match the plugin/core/MLX ABI,
+checkpoint and workload. Reduce cache capacity or return to the verified
+compatible environment if correctness, memory safety or latency fails.
+
 
 Test concurrency one and many, mixed lengths, cancellation, timeout, malformed requests, streaming disconnect, model reload, cache eviction, and repeated prefixes. Store raw load/TTFT/decode/throughput/memory distributions.
