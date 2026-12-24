@@ -166,3 +166,40 @@ Methods such as heavy-hitter eviction, attention-based pruning, low-rank project
 ## Shared-prefix serving
 
 Prefix-aware batching can improve arithmetic intensity and memory reuse. Group requests only when the prefix is byte/token identical under the same model/template and cache namespace. Report TTFT and throughput separately; an approach that helps throughput can hurt an isolated interactive request.
+
+## 0.33.0 indexed cache write migration
+
+The December 18 release changes mixed scalar/array advanced-index assignment
+to agree with its getter, as implemented in
+[pinned indexing.cpp](https://github.com/ml-explore/mlx/blob/e3bfb83227c593f289824ee011d1e13e1f44ceb7/python/src/indexing.cpp)
+and explained in [#5134](https://github.com/ml-explore/mlx/pull/5134) and
+the December 20 [ring-buffer report #5203](https://github.com/ml-explore/mlx/issues/5203).
+For a cache shaped (batch, heads, slots, width), a scalar batch index
+followed by a slice and an integer-array slot index can move the selected
+slot axis before heads. In 0.33.0 the RHS must broadcast to the actual getter
+shape, not the presumed physical layout. A length-one basic slice retaining
+the batch axis is another candidate; verify it on the pinned target.
+
+Compare the whole mutated cache with an explicit per-slot loop using
+distinct values, non-monotonic unique slot IDs, unequal head/slot counts
+and equal counts (which may silently hide a transpose). Test indexed
+additive updates if used, untouched slots, masks, wraparound and subsequent
+logits. Unique-index tests do not prove duplicate-index semantics. Record
+the runtime and layout. Compare matched model, tokens, capacity and dtype;
+include indexing/transpose costs, prefill/decode and peak memory. Roll
+back to the verified reference or prior runtime on state, continuation or
+objective failure. The example was checked against a NumPy oracle only,
+not executed on MLX/Metal.
+
+## Deferred batch-cache offsets (open proposal)
+
+[MLX-LM #2200](https://github.com/ml-explore/mlx-lm/pull/2200), opened
+December 17 ([reviewed head](https://github.com/ml-explore/mlx-lm/commit/330a6f3685ef64c111bfe7dcdad523d85234b5bc)),
+holds common token increments as a Python integer instead of growing a lazy
+array-add chain in BatchKVCache. Its getter constructs the logical offset;
+the setter resets the pending increment. This is an open proposal, not a
+released fix. Verify left padding, repeated update/read, filtering,
+reordering, extend, trim, save/restore and mixed chunk lengths wherever
+supported. Compare offsets, masks, K/V and continuation logits, plus graph
+retention, memory and decode latency at matched lengths and batch size.
+Retain the eager path on stale state, mismatch or regression.

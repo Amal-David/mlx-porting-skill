@@ -116,3 +116,32 @@ Use when post-training quantization fails a quality target and a compatible low-
 ## Audio fine-tuning
 
 Preserve sample rate, loudness policy, segmentation, speaker splits, text normalization, phonemization, and codec version. Evaluate content leakage and voice-cloning consent/licensing where relevant.
+
+## 0.33.0 compiled backward recomputation
+
+The [released compiler](https://github.com/ml-explore/mlx/blob/e3bfb83227c593f289824ee011d1e13e1f44ceb7/mlx/compile/compile.cpp)
+calls [compile_recompute](https://github.com/ml-explore/mlx/blob/e3bfb83227c593f289824ee011d1e13e1f44ceb7/mlx/compile/recompute.cpp)
+before fusion only with `MLX_COMPILE_RECOMPUTE=1` (default off).
+[#4991](https://github.com/ml-explore/mlx/pull/4991) describes recomputing
+some forward values rather than retaining them for backward. This is an
+experimental training path, not a general inference optimization.
+
+Use separate processes with the switch off/on, identical model/optimizer
+state, inputs, seeds, dtype, batch and sequence lengths. Compare loss,
+per-parameter gradients, finite values, optimizer updates and RNG/state
+over multiple steps including dropout and checkpoint/resume. Separate cold
+compilation from steady-state full-step latency, peak memory and quality.
+Roll back on parity, stochastic/state semantics or predeclared objective
+failure. Author-reported training results do not establish a local gain.
+
+**Adapter removal (open proposal):**
+[MLX-LM #2210](https://github.com/ml-explore/mlx-lm/pull/2210), opened
+December 19 ([reviewed head](https://github.com/ml-explore/mlx-lm/commit/8259cd00766f74556fbd4fccc33938b04b18b13a)),
+extends removal to DoRA, expert SwitchLinear, embedding and custom wrappers.
+Removal must restore base outputs; fusion must preserve adapted outputs.
+Inventory the exact wrappers, verify identity/type, parameter keys, packed
+weights and scale metadata, frozen membership, outputs and reload. The
+proposal's duck-typed custom wrapper heuristic is not a universal safe
+unwrapping rule; require an explicit wrapper contract or reconstruct the
+pinned base. Match quality, memory and latency if claiming an optimization;
+retain the known-good artifact on failure.

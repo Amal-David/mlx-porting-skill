@@ -13,6 +13,7 @@ claim about the first version that implemented each feature.
 - [Resolve the actual runtime](#resolve-the-actual-runtime)
 - [Native operation gates](#native-operation-gates)
 - [0.32.5 release-specific correctness gates](#0325-release-specific-correctness-gates)
+- [0.33.0 release-specific correctness gates](#0330-release-specific-correctness-gates)
 - [Quantization format contract](#quantization-format-contract)
 - [Metal and M5 boundaries](#metal-and-m5-boundaries)
 - [Framework interoperability](#framework-interoperability)
@@ -99,6 +100,26 @@ After correctness, compare cold/warm latency, prefill/decode or training
 phase, peak memory and quality on the same workload and hardware. Revert the
 runtime or disable the affected optimization if the agreed gates fail. A
 release fix is not a promoted performance claim.
+
+## 0.33.0 release-specific correctness gates
+
+Reviewed December 24, 2026: [MLX 0.33.0](https://github.com/ml-explore/mlx/releases/tag/v0.33.0)
+was released December 18 at [the pinned revision](https://github.com/ml-explore/mlx/tree/e3bfb83227c593f289824ee011d1e13e1f44ceb7).
+The [installation guide](https://github.com/ml-explore/mlx/blob/e3bfb83227c593f289824ee011d1e13e1f44ceb7/docs/src/install.rst) requires native
+Python 3.11+ and macOS 15+ for Apple Silicon PyPI wheels. The release drops
+prebuilt macOS 14, Ubuntu 22.04 and Python 3.10 binaries; source builds are
+a separate path, not evidence of a compatible wheel. Linux wheels require
+glibc 2.39+. Keep offline skill Python support separate from MLX execution
+support. Do not upgrade an engine's pinned MLX dependency independently;
+verify native-extension and wheel compatibility.
+
+- Mixed scalar/array indexed assignments now follow the getter's
+  NumPy-style advanced-axis order; see [cache writes](attention-and-kv.md#0330-indexed-cache-write-migration).
+- Affine INT8 NAX is an opt-in dispatch with geometry, dtype and device
+  restrictions; see [quantization](quantization.md#0330-affine-int8-nax-experiment).
+- Compiler recomputation is experimental and default-off; see
+  [training](training-and-finetuning.md#0330-compiled-backward-recomputation).
+  Released code does not establish local parity, quality or speed.
 
 ## Quantization format contract
 

@@ -138,3 +138,25 @@ the measured boundary in
 [`quantization-quality-gate.md`](quantization-quality-gate.md). Its output is a
 user diagnostic only and must not be ingested into the sealed claims or receipt
 pipeline.
+
+## 0.33.0 affine INT8 NAX experiment
+
+The [released Metal backend](https://github.com/ml-explore/mlx/blob/e3bfb83227c593f289824ee011d1e13e1f44ceb7/mlx/backend/metal/quantized.cpp)
+uses `MLX_ENABLE_INT8_QMM=1` rather than assuming the preliminary PR's
+proposed Python keyword exists. The inspected dispatch is non-batched affine
+weights, BF16 activations, 4/6/8-bit codes, group size at least 64, N and K
+multiples of 64, activation offset multiple of 16, M at least 32, a tile/core
+occupancy gate and runtime NAX availability. These are revision-specific
+conditions, not generic Metal limits. Internally quantizing activation groups
+to signed INT8 changes numerical behavior even with identical packed weights.
+
+Use separate fresh processes with the switch off/on. Confirm actual dispatch,
+not just the chip or environment. Compare with the same weight-only path
+and a higher-precision oracle, including extreme activation magnitudes,
+scales/biases, all eligible bit widths, sliced inputs and rows around the
+dispatch boundary. Check task quality and cached logits, measure prefill,
+decode, end-to-end latency and transient peak memory with matched model,
+chip, OS, runtime, dtype and workload. Disable the flag on any prerequisite,
+quality or objective failure. [#4802](https://github.com/ml-explore/mlx/pull/4802)
+contains author-reported experiments on a developing implementation, not
+portable speedup claims or locally measured results.

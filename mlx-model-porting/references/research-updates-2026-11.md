@@ -24,6 +24,7 @@ Keep experimental candidates opt-in and preserve the existing exact fallback.
 - [December 3 state and conversion follow-up](#december-3-state-and-conversion-follow-up)
 - [December 10 source follow-up](#december-10-source-follow-up)
 - [December 17 source follow-up](#december-17-source-follow-up)
+- [December 24 source follow-up](#december-24-source-follow-up)
 
 ## 1. Match the workload before transferring a kernel
 
@@ -575,3 +576,29 @@ revisions, hardware, software, shape, precision and workload; apply parity,
 task quality, paired timing and peak-memory gates before choosing a candidate.
 Roll back on any failure. Historical collector and benchmark receipts are
 unchanged.
+
+## December 24 source follow-up
+
+[MLX 0.33.0](https://github.com/ml-explore/mlx/releases/tag/v0.33.0)
+was released December 18 ([immutable revision](https://github.com/ml-explore/mlx/tree/e3bfb83227c593f289824ee011d1e13e1f44ceb7)).
+This dated manual review inspected the released installation, indexing,
+quantized backend and compiler sources and selected open MLX-LM diffs.
+
+- [Runtime migration](runtime-compatibility.md#0330-release-specific-correctness-gates):
+  macOS 15+/native Python 3.11+ wheel requirements are separate from the
+  offline skill contract.
+- [Cache indexing](attention-and-kv.md#0330-indexed-cache-write-migration):
+  December 20's downstream report exposed a setter-layout migration;
+  distinct-value equal-size fixtures matter.
+- [INT8 NAX](quantization.md#0330-affine-int8-nax-experiment):
+  use the final environment-gated dispatch, not the proposal's API.
+- [Backward recomputation](training-and-finetuning.md#0330-compiled-backward-recomputation):
+  default-off training experiment, with gradient and state parity.
+- Open [batch-cache offset](https://github.com/ml-explore/mlx-lm/commit/330a6f3685ef64c111bfe7dcdad523d85234b5bc)
+  and [adapter removal](https://github.com/ml-explore/mlx-lm/commit/8259cd00766f74556fbd4fccc33938b04b18b13a)
+  proposals remain review candidates, not released support.
+
+No collector receipt was regenerated and no historical receipt, registry
+support declaration or numeric claim was changed. Require actual target
+execution, parity and quality, matched measurement and rollback before
+adopting any experiment.

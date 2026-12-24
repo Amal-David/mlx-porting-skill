@@ -2,7 +2,7 @@
   "schema_version": 1,
   "artifact": "mlx-porting-skill",
   "version": "0.7.0",
-  "generated_at": "2026-12-17T03:00:00+00:00",
+  "generated_at": "2026-12-24T03:10:00+00:00",
   "file_count": 642,
   "files": [
     {
@@ -1533,8 +1533,8 @@
     },
     {
       "path": "mlx-model-porting/references/attention-and-kv.md",
-      "size_bytes": 12229,
-      "sha256": "f222256da09f9aef8188aa4561a660650efb1d2ee5befec8995bace9626c6083",
+      "size_bytes": 14543,
+      "sha256": "412df9269f844e08178297445eb5bf68242a6e33b5d83b53e873c9b578be8c74",
       "executable": false
     },
     {
@@ -1647,14 +1647,14 @@
     },
     {
       "path": "mlx-model-porting/references/quantization.md",
-      "size_bytes": 7955,
-      "sha256": "d3b968aa9bd79a6440b70df3f7620fd80d8484c562502c44cd4c82f13e7baf78",
+      "size_bytes": 9398,
+      "sha256": "482619c356f0f07fd205b656f375e09c528e80a189b8e3eb5a903b9dde76e9f2",
       "executable": false
     },
     {
       "path": "mlx-model-porting/references/research-updates-2026-11.md",
-      "size_bytes": 39796,
-      "sha256": "162f559bf6a3720ee6a4729d53273a4258bdab54b0e06b63c246845992201175",
+      "size_bytes": 41432,
+      "sha256": "7bdc7ec45ef481da57af21cc7f2a6b89323a06964eb64f905185d9e482f907b2",
       "executable": false
     },
     {
@@ -1761,14 +1761,14 @@
     },
     {
       "path": "mlx-model-porting/references/runtime-compatibility.md",
-      "size_bytes": 16167,
-      "sha256": "b30c51d78c3c470993f765d4056c753cd6fb9e10a35974ec24749a5a316e99c7",
+      "size_bytes": 17639,
+      "sha256": "f2bb3ce8f41e9e78b6087befb53202411cb9fa5cee69261a3c53d474a987f19e",
       "executable": false
     },
     {
       "path": "mlx-model-porting/references/training-and-finetuning.md",
-      "size_bytes": 5841,
-      "sha256": "a66ec9421f45901ebc5e0259e0a6d455fb855fb78dde1a7b107d30913cdf27e3",
+      "size_bytes": 7722,
+      "sha256": "8932e345309f75e52af5529e5913a2a53c043c6fca407516a9a0b457888a3af2",
       "executable": false
     },
     {
