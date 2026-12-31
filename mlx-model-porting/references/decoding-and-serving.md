@@ -252,3 +252,43 @@ compatible environment if correctness, memory safety or latency fails.
 
 
 Test concurrency one and many, mixed lengths, cancellation, timeout, malformed requests, streaming disconnect, model reload, cache eviction, and repeated prefixes. Store raw load/TTFT/decode/throughput/memory distributions.
+
+### Cached prefix processor-history gate (December 31, 2026)
+
+KV/state restoration and sampler history are separate contracts. The open
+December 28 [MLX-LM #2223](https://github.com/ml-explore/mlx-lm/pull/2223)
+([reviewed revision](https://github.com/ml-explore/mlx-lm/commit/ca8b935815b957fd33ccadcfc047d1bc544f8937))
+proposes `cached_tokens: Optional[List[int]] = None` on both
+`generate_step` and `speculative_generate_step`; the server supplies
+`prompt[:ctx.prompt_cache_count]`. This is a proposal, not an installed
+API guarantee. A warm request can have correct first logits but apply
+repetition or other history-sensitive processors to only the uncached suffix.
+Reconstruct the full logical token history in order, without adding the cached
+prefix twice or treating speculative rejected tokens as accepted history.
+Test cold, partial and exact cache hits, seeded and unseeded requests,
+non-mergeable/quantized caches, media prompts, draft rejection and normal
+batched decoding. Compare processor input histories and processed logits at
+every step, then seeded continuation and task quality. Record cache hit depth,
+processor configuration, seed, runtime revision, chip, TTFT, decode latency
+and memory under matched workloads. Disable prefix reuse for affected paths
+or use the verified cold path if any history or output gate fails.
+
+### Pipelined multimodal decode gate (December 31, 2026)
+
+[vLLM Metal #1692](https://github.com/vllm-project/vllm-metal/pull/1692)
+merged December 29 ([merge revision](https://github.com/vllm-project/vllm-metal/commit/3a89612e8b7d64f116cd987b1f398431f870ac2d)).
+It removes the multimodal-decode exclusion from the one-step-ahead MLX
+pipeline: M-RoPE positions derive from cache start plus stored delta, not the
+previous sampled token value. Steps with new requests, prefill or encoder
+inputs remain synchronous, as do other existing exclusions such as speculative
+and structured-output steps. This is source-reviewed eligibility, not a
+general multimodal or released-version support declaration. Pin compatible
+core/plugin/MLX versions and inspect actual dispatch; the author tested
+vLLM 0.35.0 and MLX 0.32.5 on M3 Pro, not every runtime or chip.
+Compare synchronous versus pipelined position tensors, logits, token order,
+stop handling and state across text/image/video requests, mixed batches,
+encoder-input transitions, cancellation and slot reuse. Match checkpoint,
+processor, seed, media, cache residency, context and concurrency; record
+TTFT, inter-token and tail latency, throughput and peak memory. Set
+`VLLM_METAL_DECODE_PIPELINE=0` on this reviewed implementation if parity,
+quality or end-to-end objectives fail.

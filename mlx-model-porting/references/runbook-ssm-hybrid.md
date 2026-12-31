@@ -187,3 +187,42 @@ peak memory, or end-to-end training regression on the target Apple device.
 - long sequences remain numerically stable;
 - performance report distinguishes prefill scan from recurrent decode;
 - custom scan has fallback and odd-length tests.
+
+## Grouped gated RMS normalization (December 31, 2026)
+
+The open December 25 [MLX-LM #2217](https://github.com/ml-explore/mlx-lm/pull/2217)
+([reviewed revision](https://github.com/ml-explore/mlx-lm/commit/fa31ea562b4e67c48d0bdd0ec284fad1a2ac59af))
+changes Mamba2's gated RMS normalization to reshape the last dimension into
+groups of `intermediate_size // n_groups`, normalize each group without
+the affine weight, flatten, then multiply by the original per-channel weight.
+The [pinned Transformers source](https://github.com/huggingface/transformers/blob/f49b28caecaa62d8ada68f639d06aad8b2aea7b6/src/transformers/models/mamba2/modeling_mamba2.py#L57-L63)
+is the reference named by the proposal. Verify grouping, gate order,
+epsilon, dtype and affine layout against the actual source model; do not
+generalize this ordering to every SSM. Include unequal group magnitudes,
+nonuniform weights and nonzero gates, one and multiple groups, invalid
+non-divisible configurations, full/chunked/one-token execution and terminal
+state parity. Match the same checkpoint, runtime and workload for
+prefill/decode latency, peak memory and long-context quality. Use the
+source-equivalent unfused groupwise implementation or stop the port if
+parity fails; do not silently change the architecture to one group.
+
+## Speculative acceptance state ownership (December 31, 2026)
+
+[vLLM Metal #1758](https://github.com/vllm-project/vllm-metal/pull/1758)
+merged December 29 ([merge revision](https://github.com/vllm-project/vllm-metal/commit/ae3489b09eaf7774b53bfd8ff87507bb16e37a30)).
+Its GDN acceptance re-scan uses the prefill kernel even when each request
+keeps only one row; ordinary decode updates the pool in place, while
+speculative verification/re-scan returns pending state from the depth-zero
+pool. This removes the previous deferred decode route. Treat this as
+a revision-specific state ownership contract, not permission to mutate the
+authoritative recurrent pool before acceptance. Keep original packed span
+offsets when selecting accepted rows, validate unique allocated slots and
+publish recurrent/convolution state only for the committed prefix.
+Test all-first-reject, mixed acceptance lengths, all-accepted, cancellation,
+slot reuse and consecutive rounds; compare every state component and later
+logits against sequential replay. Explicitly compare one-token deferred
+prefill with normal one-token decode across supported compute/state dtypes.
+Pin the runtime/kernel revision and record matched acceptance distribution,
+batch shapes, context, state traffic, latency and peak memory. If the
+prefill equivalence or isolation gate fails, disable speculation and return
+to verified ordinary decode rather than attempting to trim recurrent state.

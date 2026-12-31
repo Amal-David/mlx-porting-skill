@@ -160,3 +160,23 @@ chip, OS, runtime, dtype and workload. Disable the flag on any prerequisite,
 quality or objective failure. [#4802](https://github.com/ml-explore/mlx/pull/4802)
 contains author-reported experiments on a developing implementation, not
 portable speedup claims or locally measured results.
+
+## NVFP4 expert adapter-fusion gate (December 31, 2026)
+
+The open December 27 [MLX-LM #2220](https://github.com/ml-explore/mlx-lm/pull/2220)
+([reviewed revision](https://github.com/ml-explore/mlx-lm/commit/5b7a60c2d789235d5aabedaaf00c28b5070932fc))
+identifies a scale-loss path in `LoRASwitchLinear.fuse` when the quantized
+expert layer has `global_scale`. Its proposed fix dequantizes each expert
+with its own scalar tensor scale, then enables global scaling in
+`to_quantized` when exporting packed weights. Confirm the exact installed
+API and scale representation; never broadcast one expert's scale across all
+experts or apply it twice. Do not assume that re-quantization preserves packed
+bytes exactly; it must preserve numerical behavior within a predeclared
+recipe tolerance. Use a zero-adapter identity test with unequal non-unit
+expert scales, a nonzero adapter versus an independently dequantized
+reference, routed and unrouted experts, and both dequantized and re-quantized
+exports with reload. Check metadata and full model quality before publication.
+The proposal's reported validation is layer-level, not full-checkpoint
+or locally reproduced evidence. Compare matched checkpoint/adapter, precision,
+routing, device/runtime, conversion time, peak memory and inference workload.
+Keep the original checkpoint and unfused adapter path if any gate fails.

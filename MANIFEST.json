@@ -2,7 +2,7 @@
   "schema_version": 1,
   "artifact": "mlx-porting-skill",
   "version": "0.7.0",
-  "generated_at": "2026-12-24T03:10:00+00:00",
+  "generated_at": "2026-12-31T02:50:00+00:00",
   "file_count": 642,
   "files": [
     {
@@ -1557,8 +1557,8 @@
     },
     {
       "path": "mlx-model-porting/references/decoding-and-serving.md",
-      "size_bytes": 15417,
-      "sha256": "3102391c4f08a97796ce80998fcc9a56029c1c48db47b1e31c7aa7d0ccfeaf10",
+      "size_bytes": 18085,
+      "sha256": "9aeaa951f4774538521e49ed4c64ea8cd3f59227c2aa3b07a6e47f2cc70511f9",
       "executable": false
     },
     {
@@ -1647,8 +1647,8 @@
     },
     {
       "path": "mlx-model-porting/references/quantization.md",
-      "size_bytes": 9398,
-      "sha256": "482619c356f0f07fd205b656f375e09c528e80a189b8e3eb5a903b9dde76e9f2",
+      "size_bytes": 10763,
+      "sha256": "5852e111d12391dbbc5d18abdc0bb0e27832069da0bc2d2a5a415a232ebb2553",
       "executable": false
     },
     {
@@ -1737,8 +1737,8 @@
     },
     {
       "path": "mlx-model-porting/references/runbook-ssm-hybrid.md",
-      "size_bytes": 9211,
-      "sha256": "f0ce784c16411a7e5c60aafd12127a43391891cb145c158bf8743d399c296d4f",
+      "size_bytes": 11948,
+      "sha256": "5985c7a071f82e5386ce6b36571eb76e081f65d2952aca758439f133d39d2c82",
       "executable": false
     },
     {
